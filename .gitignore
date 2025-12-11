@@ -5,19 +5,28 @@ build/
 dist/
 wheels/
 *.egg-info
-test_*.py
-test.py
 
 # Virtual environments
-.venv
-.vscode
+.venv/
 
-.reference/
-.venv
-agent_zone/
+# IDE
+.vscode/
+.idea/
+
+# Test files (local only)
+test_*.py
+test.py
 test/
 
-
-.pytest_cache
-docs/node_modules
+# Cache
+.pytest_cache/
 cache/
+
+# Documentation build
+docs/node_modules/
+
+# Local development
+.reference/
+agent_zone/
+.cunzhi-memory/
+.kiro/

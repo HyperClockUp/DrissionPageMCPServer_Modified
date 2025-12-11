@@ -5,10 +5,15 @@
 """
 
 import os
+import asyncio
+import concurrent.futures
 from typing import Dict, Any, Optional, Union, List
 from pathlib import Path
 from datetime import datetime
 from DrissionPage import Chromium
+
+# 截图超时配置（秒）
+DEFAULT_SCREENSHOT_TIMEOUT = 30
 
 
 class ScreenshotService:
@@ -368,3 +373,119 @@ class ScreenshotService:
             }
         except Exception as e:
             return {"error": f"清理截图文件失败: {str(e)}"}
+    
+    # ==================== 带超时控制的异步方法 ====================
+    
+    # 共享线程池，避免频繁创建销毁，超时后不会阻塞
+    _executor = None
+    
+    @classmethod
+    def _get_executor(cls):
+        """获取共享线程池"""
+        if cls._executor is None:
+            cls._executor = concurrent.futures.ThreadPoolExecutor(max_workers=2, thread_name_prefix="screenshot_")
+        return cls._executor
+    
+    async def capture_page_with_timeout(self, 
+                                        path: str = None, 
+                                        name: str = None, 
+                                        full_page: bool = False,
+                                        timeout: int = DEFAULT_SCREENSHOT_TIMEOUT) -> str:
+        """带超时控制的页面截图
+        
+        使用线程池执行同步的截图操作，并添加超时控制，
+        防止截图卡死导致整个服务无响应。
+        
+        Args:
+            path: 保存路径
+            name: 文件名
+            full_page: 是否截取完整页面
+            timeout: 超时时间（秒），默认30秒
+            
+        Returns:
+            str: 截图文件路径或错误信息
+        """
+        try:
+            loop = asyncio.get_running_loop()
+            future = loop.run_in_executor(
+                self._get_executor(),
+                lambda: self.capture_page(path, name, full_page)
+            )
+            result = await asyncio.wait_for(future, timeout=timeout)
+            return result
+        except asyncio.TimeoutError:
+            return f"截图超时（{timeout}秒），建议：1.使用full_page=False 2.检查浏览器状态"
+        except Exception as e:
+            return f"截图失败: {str(e)}"
+    
+    async def capture_viewport_with_timeout(self, 
+                                            path: str = None, 
+                                            name: str = None,
+                                            timeout: int = DEFAULT_SCREENSHOT_TIMEOUT) -> str:
+        """带超时控制的视口截图"""
+        return await self.capture_page_with_timeout(path, name, False, timeout)
+    
+    async def capture_full_page_with_timeout(self, 
+                                             path: str = None, 
+                                             name: str = None,
+                                             timeout: int = DEFAULT_SCREENSHOT_TIMEOUT) -> str:
+        """带超时控制的完整页面截图"""
+        return await self.capture_page_with_timeout(path, name, True, timeout)
+    
+    async def capture_element_with_timeout(self, 
+                                           xpath: str, 
+                                           path: str = None, 
+                                           name: str = None,
+                                           timeout: int = DEFAULT_SCREENSHOT_TIMEOUT) -> str:
+        """带超时控制的元素截图
+        
+        Args:
+            xpath: 元素的XPath表达式
+            path: 保存路径
+            name: 文件名
+            timeout: 超时时间（秒）
+            
+        Returns:
+            str: 截图文件路径或错误信息
+        """
+        try:
+            loop = asyncio.get_running_loop()
+            future = loop.run_in_executor(
+                self._get_executor(),
+                lambda: self.capture_element(xpath, path, name)
+            )
+            result = await asyncio.wait_for(future, timeout=timeout)
+            return result
+        except asyncio.TimeoutError:
+            return f"元素截图超时（{timeout}秒），元素可能不存在或浏览器响应缓慢"
+        except Exception as e:
+            return f"元素截图失败: {str(e)}"
+    
+    async def get_screenshot_bytes_with_timeout(self, 
+                                                format: str = 'jpeg',
+                                                timeout: int = DEFAULT_SCREENSHOT_TIMEOUT) -> bytes:
+        """带超时控制的获取截图二进制数据
+        
+        Args:
+            format: 图片格式
+            timeout: 超时时间（秒）
+            
+        Returns:
+            bytes: 截图的二进制数据
+            
+        Raises:
+            TimeoutError: 截图超时
+            Exception: 其他错误
+        """
+        try:
+            loop = asyncio.get_running_loop()
+            future = loop.run_in_executor(
+                self._get_executor(),
+                lambda: self.get_screenshot_bytes(format)
+            )
+            result = await asyncio.wait_for(future, timeout=timeout)
+            return result
+        except asyncio.TimeoutError:
+            raise TimeoutError(f"获取截图数据超时（{timeout}秒）")
+        except Exception as e:
+            raise Exception(f"获取截图数据失败: {str(e)}")

@@ -30,6 +30,7 @@ from .utils.helpers import (
     get_dom_tree_json, save_dict_to_sqlite, ensure_directory,
     format_timestamp, safe_filename, validate_url
 )
+from .utils.retry_utils import OperationResult, HealthChecker, retry_async, measure_time_async
 
 # 设置日志
 logging.basicConfig(
@@ -57,6 +58,7 @@ class DrissionPageMCP:
         self.dom_service = None
         self.screenshot_service = None
         self.cdp_service = None
+        self.health_checker = None
         
         # 初始化配置
         self.config = DEFAULT_CONFIG.copy()
@@ -76,30 +78,50 @@ class DrissionPageMCP:
         
         # 浏览器管理工具
         @self.app.tool()
-        async def connect_browser(port: int = 9222, headless: bool = False, user_data_dir: str = None) -> str:
-            """连接到浏览器或启动新浏览器"""
+        async def connect_browser(port: int = 9222, headless: bool = False, incognito: bool = False, user_data_dir: str = None) -> str:
+            """连接到浏览器或启动新浏览器
+            
+            Args:
+                port: 调试端口，默认9222
+                headless: 无头模式（不显示浏览器窗口）
+                incognito: 无痕/隐私模式
+                user_data_dir: 用户数据目录
+            
+            带超时控制，默认20秒超时。
+            """
             try:
                 if not self.browser_manager:
                     self.browser_manager = BrowserManager()
                 
                 config = {
                     "debug_port": port,
-                    "headless": headless
+                    "headless": headless,
+                    "incognito": incognito
                 }
                 if user_data_dir:
                     config["user_data_dir"] = user_data_dir
                     
-                # 修复：connect_or_open_browser不是异步方法
-                result = self.browser_manager.connect_or_open_browser(config)
+                # 使用带超时控制的连接方法（20秒超时）
+                result = await self.browser_manager.connect_with_timeout(config, timeout=20)
                 
                 # 初始化其他服务
                 if self.browser_manager.current_tab:
                     self._initialize_services()
                 
-                return f"浏览器连接成功: {result['latest_tab_title']} - {result['browser_address']}"
+                mode_info = []
+                if headless:
+                    mode_info.append("无头模式")
+                if incognito:
+                    mode_info.append("无痕模式")
+                mode_str = f" ({', '.join(mode_info)})" if mode_info else ""
+                
+                return f"✅ 浏览器连接成功{mode_str}: {result['latest_tab_title']} - {result['browser_address']}"
+            except TimeoutError as e:
+                logger.error(f"连接浏览器超时: {e}")
+                return f"⏱️ 连接超时（20秒），建议：1.检查端口{port}是否有浏览器 2.手动启动浏览器 3.尝试其他端口"
             except Exception as e:
                 logger.error(f"连接浏览器失败: {e}")
-                return f"连接浏览器失败: {str(e)}"
+                return f"❌ 连接失败: {str(e)}。建议：检查浏览器是否已启动调试模式"
         
         @self.app.tool()
         async def new_tab(url: str = None) -> str:
@@ -324,26 +346,38 @@ class DrissionPageMCP:
                 if not self.screenshot_service:
                     return "请先连接浏览器"
                 
-                # 使用新的目录结构，传入None让服务自动处理路径
+                # 使用带超时控制的截图方法，默认30秒超时
                 if element_selector:
-                    return self.screenshot_service.capture_element(element_selector, None, filename)
+                    return await self.screenshot_service.capture_element_with_timeout(
+                        element_selector, None, filename, timeout=30
+                    )
                 elif full_page:
-                    return self.screenshot_service.capture_full_page(None, filename)
+                    return await self.screenshot_service.capture_full_page_with_timeout(
+                        None, filename, timeout=30
+                    )
                 else:
-                    return self.screenshot_service.capture_viewport(None, filename)
+                    return await self.screenshot_service.capture_viewport_with_timeout(
+                        None, filename, timeout=30
+                    )
             except Exception as e:
                 logger.error(f"截图失败: {e}")
                 return f"截图失败: {str(e)}"
         
         @self.app.tool()
         async def get_screenshot_data(format: str = "png") -> bytes:
-            """获取截图二进制数据"""
+            """获取截图二进制数据
+            
+            带超时控制，默认30秒超时。
+            """
             try:
                 if not self.screenshot_service:
                     raise Exception("请先连接浏览器")
                 
-                # 修复：使用正确的方法名，且不是异步方法
-                return self.screenshot_service.get_screenshot_bytes(format)
+                # 使用带超时控制的方法
+                return await self.screenshot_service.get_screenshot_bytes_with_timeout(format, timeout=30)
+            except TimeoutError as e:
+                logger.error(f"获取截图数据超时: {e}")
+                raise Exception(f"获取截图数据超时: {str(e)}")
             except Exception as e:
                 logger.error(f"获取截图数据失败: {e}")
                 raise Exception(f"获取截图数据失败: {str(e)}")
@@ -614,7 +648,6 @@ class DrissionPageMCP:
         tab = self.browser_manager.current_tab
         
         # 初始化核心服务
-        # 原因：修复新标签页切换bug，传入browser_manager以支持标签页自动切换，副作用：无，回滚策略：移除browser_manager参数
         self.element_handler = ElementHandler(tab, self.browser_manager)
         self.network_listener = NetworkListener(tab)
         self.file_handler = FileHandler(tab)
@@ -624,13 +657,33 @@ class DrissionPageMCP:
         self.screenshot_service = ScreenshotService(tab)
         self.cdp_service = CDPService(tab)
         
+        # 初始化健康检查器
+        self.health_checker = HealthChecker(self.browser_manager)
+        
         logger.info("所有服务模块初始化完成")
+    
+    def _check_browser_connection(self) -> tuple:
+        """检查浏览器连接状态
+        
+        Returns:
+            tuple: (是否已连接, 错误消息或None)
+        """
+        if not self.browser_manager:
+            return False, "❌ 请先调用 connect_browser() 连接浏览器"
+        
+        if self.health_checker and not self.health_checker.is_healthy():
+            return False, "❌ 浏览器连接已断开，请重新调用 connect_browser()"
+        
+        if not self.browser_manager.current_tab:
+            return False, "❌ 无可用标签页，请调用 new_tab() 创建"
+        
+        return True, None
     
     def run(self):
         """运行MCP服务器"""
         try:
             logger.info("启动DrissionPage MCP服务器 (STDIO模式)")
-
+            
             self.app.run()
         except KeyboardInterrupt:
             logger.info("服务器已停止")

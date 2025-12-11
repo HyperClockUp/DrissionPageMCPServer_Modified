@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "drissionpage-mcp": {
+      "command": "<YOUR_PROJECT_PATH>\\.venv\\Scripts\\python.exe",
+      "args": [
+        "-m",
+        "drissionpage_mcp.main"
+      ],
+      "disabled": false,
+      "env": {
+        "PYTHONPATH": "<YOUR_PROJECT_PATH>\\src"
+      }
+    }
+  }
+}

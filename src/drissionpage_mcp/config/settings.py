@@ -11,42 +11,26 @@ from pathlib import Path
 
 # 全局提示词配置
 GLOBAL_PROMPT = """
-🔧 DrissionPage MCP 自动化测试最佳实践指南
+🔧 DrissionPage MCP 快速指南
 
-⚠️ 重要提示：在进行任何元素操作前，请严格遵循以下工作流程：
+📋 操作流程（必须遵循）：
+1. connect_browser() → 连接浏览器
+2. take_screenshot() → 截图确认页面状态
+3. find_elements() / get_dom_tree() → 分析元素
+4. click_element() / input_text() → 执行操作
 
-📋 标准化工作流程：
-1. 📸 视觉确认：使用 take_screenshot() 获取页面截图，确认目标元素存在
-2. 🔍 结构分析：使用 get_dom_tree() 或 get_page_text() 分析页面结构
-3. 🎯 精确定位：使用 find_elements() 或 get_element_text() 获取精确的元素信息
-4. ✅ 执行操作：基于准确信息构建选择器，执行点击、输入等操作
+🎯 选择器优先级：
+#id > .class > [attribute] > xpath > text
 
-🚫 严禁行为：
-- 禁止猜测或编造元素名称、ID、类名
-- 禁止在未确认元素存在的情况下直接操作
-- 禁止跳过预处理步骤直接使用选择器
+⚠️ 注意事项：
+- 禁止猜测选择器，必须基于实际DOM
+- 操作前先用截图/DOM确认元素存在
+- 超时默认30秒，卡死会自动返回错误
 
-🎯 选择器优先级（按推荐顺序）：
-1. ID选择器：#element-id
-2. CSS类选择器：.class-name
-3. 属性选择器：[data-testid="value"]
-4. XPath选择器：//div[@class="example"]
-5. 文本匹配：仅作为辅助手段
-
-💡 针对非多模态LLM的特别说明：
-- 如果你具备图片理解能力，请结合截图进行更精确的元素定位
-- 如果你不具备图片理解能力，请更加依赖文本描述和DOM结构分析
-- 务必使用 get_page_text() 和 get_dom_tree() 获取详细的页面文本信息
-
-🔄 错误处理：
-- 元素未找到时，先检查页面是否完全加载
-- 使用 find_elements() 验证选择器的有效性
-- 考虑使用等待机制或重试策略
-
-📊 性能优化：
-- 批量操作时考虑使用智能反馈（smart_feedback=True）
-- 避免重复的DOM查询操作
-- 利用浏览器内置缓存机制提升页面加载速度
+💡 常用示例：
+- 点击按钮: click_element("#submit", "css")
+- 输入文本: input_text("[name='username']", "test")
+- 文本点击: click_element("登录", "text")
 """
 
 # 默认配置
@@ -118,6 +102,13 @@ DEFAULT_CONFIG = {
         "implicit_wait": 0,
         "polling_interval": 0.5,
         "max_retry_attempts": 3
+    },
+    "timeout": {
+        "browser_connect": 30,      # 浏览器连接超时（秒）
+        "screenshot": 30,           # 截图操作超时（秒）
+        "element_operation": 15,    # 元素操作超时（秒）
+        "page_navigation": 30,      # 页面导航超时（秒）
+        "network_request": 30       # 网络请求超时（秒）
     }
 }
 

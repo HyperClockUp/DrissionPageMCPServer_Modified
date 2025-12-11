@@ -9,7 +9,7 @@ description = "DrissionPage MCP Server - 基于DrissionPage的模型上下文协
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [
-    {name = "DrissionPage MCP Team", email = "contact@example.com"}
+    {name = "persist-1"}
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -17,8 +17,6 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -30,24 +28,9 @@ keywords = ["drissionpage", "mcp", "browser", "automation", "web-scraping", "tes
 license = {text = "MIT"}
 
 dependencies = [
-    "bandit>=1.7.0",
-    "black>=23.0.0",
     "DrissionPage>=4.0.0",
     "fastmcp>=0.2.0",
-    "flake8>=6.0.0",
-    "httpx>=0.24.0",
-    "isort>=5.12.0",
     "mcp>=1.0.0",
-    "mypy>=1.0.0",
-    "myst-parser>=1.0.0",
-    "pre-commit>=3.0.0",
-    "pytest>=7.0.0",
-    "pytest-asyncio>=0.21.0",
-    "pytest-cov>=4.0.0",
-    "pytest-mock>=3.10.0",
-    "safety>=2.3.0",
-    "sphinx>=6.0.0",
-    "sphinx-rtd-theme>=1.2.0",
     "typing-extensions>=4.0.0",
 ]
 
@@ -76,15 +59,15 @@ test = [
 ]
 
 [[tool.uv.index]]
-url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+url = "https://pypi.org/simple"
 default = true
 
 [project.urls]
-Homepage = "https://github.com/example/drissionpage-mcp"
-Documentation = "https://drissionpage-mcp.readthedocs.io"
-Repository = "https://github.com/example/drissionpage-mcp.git"
-"Bug Tracker" = "https://github.com/example/drissionpage-mcp/issues"
-Changelog = "https://github.com/example/drissionpage-mcp/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/persist-1/DrissionPage-MCP-Server"
+Documentation = "https://persist-1.github.io/DrissionPage-MCP-Server/"
+Repository = "https://github.com/persist-1/DrissionPage-MCP-Server.git"
+"Bug Tracker" = "https://github.com/persist-1/DrissionPage-MCP-Server/issues"
+
 
 [project.scripts]
 drissionpage-mcp = "drissionpage_mcp.main:main"

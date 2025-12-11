@@ -10,15 +10,8 @@ def check_browser_installation():
     """检查浏览器安装情况"""
     print("=== DrissionPage 浏览器环境检查 ===")
     
-    # 项目根目录
-    project_root = os.path.dirname(os.path.abspath(__file__))
-    
-    # 检查浏览器路径（便携版优先）
+    # 检查浏览器路径
     browsers = {
-        '便携版Chrome': [
-            os.path.join(project_root, 'browsers', 'chrome-portable', 'chrome.exe'),
-            os.path.join(project_root, 'browsers', 'chrome-portable', 'GoogleChromePortable.exe'),
-        ],
         'Chrome': [
             r'C:\Program Files\Google\Chrome\Application\chrome.exe',
             r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
@@ -41,9 +34,8 @@ def check_browser_installation():
     if not found_browsers:
         print("❌ 未找到任何Chromium内核浏览器")
         print("\n📥 解决方案:")
-        print("1. 下载便携版Chrome到 browsers/chrome-portable/ 目录")
-        print("2. 或安装系统版Chrome: https://www.google.com/chrome/")
-        print("3. 或使用系统自带的Edge浏览器")
+        print("1. 安装Chrome: https://www.google.com/chrome/")
+        print("2. 或使用系统自带的Edge浏览器")
         return False
     
     # 尝试配置第一个找到的浏览器
@@ -51,8 +43,6 @@ def check_browser_installation():
     try:
         ChromiumOptions().set_browser_path(browser_path).save()
         print(f"✅ 已配置 {browser_name} 为默认浏览器")
-        if '便携版' in browser_name:
-            print("🎉 使用项目内置便携版Chrome，无需额外安装!")
     except Exception as e:
         print(f"❌ 配置浏览器失败: {e}")
         return False

@@ -27,13 +27,8 @@ uv sync
 
 本项目使用 DrissionPage 控制浏览器，支持以下方式：
 
-1. **使用现有 Chrome 浏览器**（推荐）
-   - 确保已安装 Chrome 浏览器
-   - 项目会自动检测并使用系统 Chrome
-
-2. **使用便携版 Chrome**
-   - 项目提供了便携版 Chrome 安装包
-   - 位于 `browsers/` 目录
+- 确保已安装 Chrome 或 Edge 浏览器
+- 项目会自动检测并使用系统浏览器
    
 ## 启动 MCP 服务
 
@@ -158,85 +153,20 @@ result = await input_text("#username", "your_username")
 
 ## 🏗️ 项目架构
 
-### 目录结构
-
 ```
 DrissionPage-MCP-Server/
-├── .github/                    # GitHub 配置和工作流
-│   ├── ISSUE_TEMPLATE/         # Issue 报告模板
-│   └── workflows/              # CI/CD 自动化流程
-│       └── deploy.yml          # VitePress 文档自动部署
-├── browsers/                   # 浏览器资源目录
-│   ├── chrome-portable/        # 便携版 Chrome 浏览器
-│   └── readme_please.md        # 浏览器配置说明
-├── docs/                       # 项目文档
-│   ├── site_config/            # VitePress 文档站点源码
-│   │   ├── .vitepress/         # VitePress 配置文件
-│   │   ├── public/             # 静态资源（图片、图标等）
-│   │   ├── README.md           # 文档首页内容
-│   │   ├── instruction.md      # 使用说明文档
-│   │   ├── api-reference.md    # API 参考文档
-│   │   ├── architecture.md     # 架构设计文档
-│   │   ├── faq.md             # 常见问题解答
-│   │   └── mcp-tools.md       # MCP 工具说明
-│   ├── package.json           # 文档站点 Node.js 依赖
-│   └── ds_run_dev.bat         # 文档开发启动脚本
-├── src/                        # 项目源代码
-│   └── drissionpage_mcp/       # 主要 Python 包
-│       ├── config/             # 配置管理模块
-│       │   ├── __init__.py
-│       │   └── settings.py     # 环境变量和配置设置
-│       ├── core/               # 核心功能模块
-│       │   ├── __init__.py
-│       │   ├── browser_manager.py    # 浏览器连接和管理
-│       │   ├── element_handler.py    # 页面元素操作处理
-│       │   ├── file_handler.py       # 文件读写和管理
-│       │   └── network_listener.py   # 网络请求监听
-│       ├── services/           # 业务服务层
-│       │   ├── __init__.py
-│       │   ├── cdp_service.py        # Chrome DevTools 协议服务
-│       │   ├── dom_service.py        # DOM 树操作服务
-│       │   └── screenshot_service.py # 页面截图服务
-│       ├── utils/              # 通用工具模块
-│       │   ├── __init__.py
-│       │   ├── helpers.py            # 辅助工具函数
-│       │   └── text_matcher.py      # 文本匹配和处理
-│       ├── __init__.py
-│       └── main.py             # MCP 服务主入口
-├── tests/                      # 测试代码目录
-│   ├── integration/            # 集成测试用例
-│   ├── __init__.py
-│   ├── check_browser.py        # 浏览器环境检查
-│   └── local_build_test.ps1    # 本地构建测试脚本
-├── pyproject.toml              # Python 项目配置文件
-├── requirements.txt            # 生产环境依赖
-├── requirements-dev.txt        # 开发环境依赖
-├── pytest.ini                 # 测试框架配置
-├── .gitignore                  # Git 忽略文件配置
-└── uv.lock                     # UV 包管理器锁定文件
-```
-
-### 架构设计说明
-
-#### 1. 分层架构
-- **入口层 (main.py)**: MCP 协议服务入口，处理与 AI 助手的通信
-- **服务层 (services/)**: 提供专业化服务，如 CDP 协议、DOM 操作、截图等
-- **核心层 (core/)**: 核心业务逻辑，包含浏览器管理、元素处理等
-- **工具层 (utils/)**: 通用工具和辅助函数
-- **配置层 (config/)**: 环境配置和系统设置管理
-
-#### 2. 模块职责
-- **browser_manager.py**: 负责浏览器的启动、连接、标签页管理
-- **element_handler.py**: 处理页面元素的查找、点击、输入等操作
-- **file_handler.py**: 管理文件的保存、读取、路径处理
-- **network_listener.py**: 监听和记录网络请求响应
-- **cdp_service.py**: 封装 Chrome DevTools 协议调用
-- **dom_service.py**: 提供 DOM 树获取和解析服务
-- **screenshot_service.py**: 处理页面和元素截图功能
-
-#### 3. 数据流向
-```
-AI 助手 → MCP 协议 → main.py → services/ → core/ → DrissionPage → Chrome 浏览器
+├── .github/           # GitHub 配置
+├── docs/              # VitePress 文档站点
+├── src/drissionpage_mcp/
+│   ├── config/        # 配置模块
+│   ├── core/          # 核心功能（浏览器、元素、网络）
+│   ├── services/      # 服务层（CDP、DOM、截图）
+│   ├── utils/         # 工具模块
+│   └── main.py        # MCP 服务入口
+├── tests/             # 测试
+├── pyproject.toml     # 项目配置
+├── requirements.txt   # 依赖
+└── uv.lock            # 依赖锁定
 ```
 
 ## 免责声明
