@@ -1,18 +1,14 @@
 <div align="center">
 
-<img src="./docs/site_config/public/images/logo.png" alt="DrissionPage-MCP-Server Logo" width="200">
+<img src="./docs/site_config/public/images/logo.png" alt="DrissionPageMCPServer_Modified Logo" width="200">
 
-# DrissionPage-MCP-Server
+# DrissionPageMCPServer_Modified
 
-基于 DrissionPage 的模型上下文协议 (MCP) 服务，为 AI 助手提供强大的浏览器自动化能力。
-
-[![GitHub stars](https://img.shields.io/github/stars/persist-1/DrissionPage-MCP-Server?style=social)](https://github.com/persist-1/DrissionPage-MCP-Server/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/persist-1/DrissionPage-MCP-Server?style=social)](https://github.com/persist-1/DrissionPage-MCP-Server/network/members)
-[![GitHub issues](https://img.shields.io/github/issues/persist-1/DrissionPage-MCP-Server)](https://github.com/persist-1/DrissionPage-MCP-Server/issues)
-[![GitHub pull requests](https://img.shields.io/github/issues-pr/persist-1/DrissionPage-MCP-Server)](https://github.com/persist-1/DrissionPage-MCP-Server/pulls)
-[![GitHub license](https://img.shields.io/github/license/persist-1/DrissionPage-MCP-Server)](https://github.com/persist-1/DrissionPage-MCP-Server/blob/main/LICENSE)
+基于 [DrissionPage-MCP-Server](https://github.com/persist-1/DrissionPage-MCP-Server) 二次开发的 MCP 服务，为 AI 助手提供强大的浏览器自动化能力。
 
 </div>
+
+> 🔗 **原项目**: [https://github.com/persist-1/DrissionPage-MCP-Server](https://github.com/persist-1/DrissionPage-MCP-Server)
 
 ## ✨ 核心特性
 
@@ -27,8 +23,8 @@
 ### 安装
 ```bash
 # 克隆项目
-git clone https://github.com/persist-1/DrissionPage-MCP-Server.git
-cd DrissionPage-MCP-Server/
+git clone https://github.com/YourUsername/DrissionPageMCPServer_Modified.git
+cd DrissionPageMCPServer_Modified/
 
 # 使用 uv 同步环境
 uv sync
@@ -43,20 +39,17 @@ drissionpage-mcp
 ### 在AI助手中配置
 在 Trae AI IDE 中添加 MCP 服务配置：
 ```json
-   {
-      "mcpServers": {
-         "drissionpage-mcp": {
-            "command": "Yourpath\\DrissionPage-MCP-Server\\.venv\\Scripts\\python.exe",
-            "args": [
-            "-m",
-            "drissionpage_mcp.main"
-            ],
-            "env": {
-            "PYTHONPATH": "Yourpath\\DrissionPage-MCP-Server\\src"
-            }
+{
+   "mcpServers": {
+      "drissionpage-mcp": {
+         "command": "<YOUR_PATH>\\DrissionPageMCPServer_Modified\\.venv\\Scripts\\python.exe",
+         "args": ["-m", "drissionpage_mcp.main"],
+         "env": {
+            "PYTHONPATH": "<YOUR_PATH>\\DrissionPageMCPServer_Modified\\src"
          }
       }
    }
+}
 ```
 ![MCP配置效果](docs/site_config/public/images/mcp配置效果(Trae%20ide).png)
 
@@ -139,7 +132,7 @@ export DRISSIONPAGE_MCP_SCREENSHOT_PATH=/path/to/screenshots
 ## 🏗️ 项目架构
 
 ```
-DrissionPage-MCP-Server/
+DrissionPageMCPServer_Modified/
 ├── .github/                    # GitHub 配置
 ├── docs/                       # VitePress 文档站点
 ├── src/drissionpage_mcp/       # 源代码
@@ -156,7 +149,7 @@ DrissionPage-MCP-Server/
 
 ## 📚 文档
 
-- 📖 **[在线文档](https://persist-1.github.io/DrissionPage-MCP-Server/)** - 完整的项目文档
+- 📖 **[原项目文档](https://persist-1.github.io/DrissionPage-MCP-Server/)** - 完整的项目文档
 
 ## 🔧 故障排除
 
@@ -184,7 +177,8 @@ MIT License - 详见 [LICENSE](LICENSE) 文件
 
 ## 📖 参考项目
 
-本项目基于 [DrissionPage](https://github.com/g1879/DrissionPage) 构建
+- [DrissionPage-MCP-Server](https://github.com/persist-1/DrissionPage-MCP-Server) - 原项目
+- [DrissionPage](https://github.com/g1879/DrissionPage) - 底层浏览器自动化库
 
 ## 📧 联系方式
 

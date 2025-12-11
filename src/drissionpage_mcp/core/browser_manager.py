@@ -104,6 +104,24 @@ class BrowserManager:
                     return
                 except Exception:
                     continue
+        
+        # 合并路径列表，便携版优先
+        all_paths = portable_chrome_paths + system_chrome_paths
+        
+        for path in all_paths:
+            if os.path.exists(path):
+                try:
+                    ChromiumOptions().set_browser_path(path).save()
+                    print(f"已配置浏览器路径: {path}")
+                    if path in portable_chrome_paths:
+                        print("✅ 使用项目内置便携版Chrome")
+                    return
+                except Exception as e:
+                    continue
+        
+        print("⚠️ 未找到Chrome或Edge浏览器")
+        print("请下载便携版Chrome到 browsers/chrome-portable/ 目录")
+        print("或安装系统版Chrome浏览器")
     
     async def new_tab(self, url: str) -> Dict[str, Any]:
         """打开新标签页并访问指定网址

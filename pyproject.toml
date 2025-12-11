@@ -3,13 +3,13 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "drissionpage-mcp"
+name = "drissionpage-mcp-modified"
 version = "1.0.0"
-description = "DrissionPage MCP Server - 基于DrissionPage的模型上下文协议服务器"
+description = "DrissionPageMCPServer_Modified - 基于DrissionPage-MCP-Server二次开发的MCP服务"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [
-    {name = "persist-1"}
+    {name = "cfx_software", email = "cfx_software@163.com"}
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -63,10 +63,7 @@ url = "https://pypi.org/simple"
 default = true
 
 [project.urls]
-Homepage = "https://github.com/persist-1/DrissionPage-MCP-Server"
-Documentation = "https://persist-1.github.io/DrissionPage-MCP-Server/"
-Repository = "https://github.com/persist-1/DrissionPage-MCP-Server.git"
-"Bug Tracker" = "https://github.com/persist-1/DrissionPage-MCP-Server/issues"
+"Original Project" = "https://github.com/persist-1/DrissionPage-MCP-Server"
 
 
 [project.scripts]
